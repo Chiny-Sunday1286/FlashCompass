@@ -31,9 +31,9 @@ final class TorchManager: ObservableObject {
                 device.torchMode = .off
                 isOn = false
             } else {
-                let clamped = min(max(level, 0.05), device.maxTorchLevel)
-                device.setTorchMode(.on, level: clamped, completionHandler: nil)
                 device.torchMode = .on
+                let clamped = min(max(level, 0.05), device.maxTorchLevel)
+                device.torchLevel = clamped
                 isOn = true
             }
             device.unlockForConfiguration()
@@ -45,6 +45,6 @@ final class TorchManager: ObservableObject {
     private func applyLevel() {
         guard isOn, let device, device.hasTorch, device.torchMode == .on else { return }
         let clamped = min(max(level, 0.05), device.maxTorchLevel)
-        device.setTorchMode(.on, level: clamped, completionHandler: nil)
+        device.torchLevel = clamped
     }
 }
