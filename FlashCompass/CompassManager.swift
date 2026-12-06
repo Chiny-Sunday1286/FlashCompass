@@ -34,6 +34,10 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
         }
     }
 
+    func stop() {
+        manager.stopUpdatingHeading()
+    }
+
     nonisolated func locationManager(_ manager: CLLocationManager,
                                      didUpdateHeading newHeading: CLHeading) {
         let h = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading

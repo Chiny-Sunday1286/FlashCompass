@@ -28,6 +28,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
         .onAppear { compass.start() }
+        .onDisappear { compass.stop() }
     }
 
     // MARK: - Heading
