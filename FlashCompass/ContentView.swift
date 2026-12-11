@@ -35,9 +35,11 @@ struct ContentView: View {
 
     private var headingReadout: some View {
         Group {
-            if let h = compass.heading {
+            if let raw = compass.heading {
+                // heading is wrap-free for smooth dial rotation; normalize for readout
+                let h = (raw.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
                 VStack(spacing: 4) {
-                    Text(String(format: "%03d°", Int(h.rounded())))
+                    Text(String(format: "%03d°", Int(h.rounded()) % 360))
                         .font(.system(size: 56, weight: .thin, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(.white)
@@ -123,20 +125,27 @@ struct CompassDial: View {
     let heading: Double
 
     var body: some View {
-        ZStack {
-            dial
-                .rotationEffect(.degrees(-heading))
+        GeometryReader { geo in
+            let w = min(geo.size.width, geo.size.height)
+            ZStack {
+                dial
+                    .rotationEffect(.degrees(-heading))
+                    .animation(.easeOut(duration: 0.2), value: heading)
 
-            // Fixed bezel + north pointer
-            Circle()
-                .strokeBorder(.white.opacity(0.15), lineWidth: 1)
-            Path { p in
-                p.move(to: CGPoint(x: 0.5, y: 0.0))
-                p.addLine(to: CGPoint(x: 0.44, y: 0.09))
-                p.addLine(to: CGPoint(x: 0.56, y: 0.09))
-                p.closeSubpath()
+                // Fixed bezel + north pointer
+                Circle()
+                    .strokeBorder(.white.opacity(0.15), lineWidth: 1)
+                    .frame(width: w, height: w)
+                Path { p in
+                    p.move(to: CGPoint(x: w / 2, y: 0))
+                    p.addLine(to: CGPoint(x: w * 0.44, y: w * 0.09))
+                    p.addLine(to: CGPoint(x: w * 0.56, y: w * 0.09))
+                    p.closeSubpath()
+                }
+                .fill(.red)
+                .frame(width: w, height: w)
             }
-            .fill(.red)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
     }
 

@@ -14,6 +14,9 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     @Published private(set) var authorization: CLAuthorizationStatus?
 
     private let manager = CLLocationManager()
+    /// Wrap-free heading accumulator so dial rotation never spins 359° backwards.
+    private var continuous: Double = 0
+    private var lastRaw: Double?
 
     override init() {
         super.init()
@@ -43,7 +46,15 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
         let h = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
         let acc = newHeading.headingAccuracy
         Task { @MainActor in
-            self.heading = h
+            if let last = self.lastRaw {
+                let delta = ((h - last).truncatingRemainder(dividingBy: 360) + 540)
+                    .truncatingRemainder(dividingBy: 360) - 180
+                self.continuous += delta
+            } else {
+                self.continuous = h
+            }
+            self.lastRaw = h
+            self.heading = self.continuous
             self.headingAccuracy = acc
         }
     }
