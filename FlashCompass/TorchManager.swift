@@ -15,10 +15,8 @@ final class TorchManager: ObservableObject {
     }
 
     private var device: AVCaptureDevice? {
-        AVCaptureDevice.default(.builtInWideAngleCamera, .video, .back)
+        AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
     }
-
-    var maxLevel: Float { device?.maxTorchLevel ?? 1.0 }
 
     func toggle() {
         guard let device, device.hasTorch else {
@@ -31,9 +29,7 @@ final class TorchManager: ObservableObject {
                 device.torchMode = .off
                 isOn = false
             } else {
-                device.torchMode = .on
-                let clamped = min(max(level, 0.05), device.maxTorchLevel)
-                device.torchLevel = clamped
+                try device.setTorchModeOn(level: min(max(level, 0.05), 1.0))
                 isOn = true
             }
             device.unlockForConfiguration()
@@ -44,7 +40,7 @@ final class TorchManager: ObservableObject {
 
     private func applyLevel() {
         guard isOn, let device, device.hasTorch, device.torchMode == .on else { return }
-        let clamped = min(max(level, 0.05), device.maxTorchLevel)
-        device.torchLevel = clamped
+        // May fail under thermal duress (AVErrorTorchLevelUnavailable); next toggle recovers.
+        try? device.setTorchModeOn(level: min(max(level, 0.05), 1.0))
     }
 }

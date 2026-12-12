@@ -105,7 +105,7 @@ struct ContentView: View {
                     Image(systemName: "flashlight.off.fill")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Slider(value: $torch.level, in: 0.05...Double(torch.maxLevel))
+                    Slider(value: $torch.level, in: 0.05...1.0)
                         .tint(.orange)
                     Image(systemName: "flashlight.on.fill")
                         .font(.footnote)
@@ -165,10 +165,11 @@ struct CompassDial: View {
                 let major = deg % 45 == 0
                 let len: CGFloat = major ? r * 0.10 : r * 0.045
                 let angle = Angle(degrees: Double(deg) - 90)
-                let outer = CGPoint(x: c.x + r * cos(angle.radians),
-                                    y: c.y + r * sin(angle.radians))
-                let inner = CGPoint(x: c.x + (r - len) * cos(angle.radians),
-                                    y: c.y + (r - len) * sin(angle.radians))
+                let rad = Double(angle.radians)
+                let outer = CGPoint(x: c.x + r * CGFloat(cos(rad)),
+                                    y: c.y + r * CGFloat(sin(rad)))
+                let inner = CGPoint(x: c.x + (r - len) * CGFloat(cos(rad)),
+                                    y: c.y + (r - len) * CGFloat(sin(rad)))
                 var p = Path()
                 p.move(to: outer)
                 p.addLine(to: inner)
@@ -181,8 +182,9 @@ struct CompassDial: View {
             let letters: [(String, Int)] = [("N", 0), ("E", 90), ("S", 180), ("W", 270)]
             for (letter, deg) in letters {
                 let angle = Angle(degrees: Double(deg) - 90)
-                let pos = CGPoint(x: c.x + r * 0.76 * cos(angle.radians),
-                                  y: c.y + r * 0.76 * sin(angle.radians))
+                let rad = Double(angle.radians)
+                let pos = CGPoint(x: c.x + r * 0.76 * CGFloat(cos(rad)),
+                                  y: c.y + r * 0.76 * CGFloat(sin(rad)))
                 ctx.draw(
                     Text(letter)
                         .font(.system(size: r * 0.16, weight: letter == "N" ? .bold : .regular, design: .rounded))
