@@ -13,10 +13,23 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F1A5C0000000000000000002 /* FlashCompass */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F1A5C0000000000000000010 /* Exceptions for "FlashCompass" folder in "FlashCompass" target */,
+			);
 			path = FlashCompass;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F1A5C0000000000000000010 /* Exceptions for "FlashCompass" folder in "FlashCompass" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F1A5C0000000000000000006 /* FlashCompass */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		F1A5C0000000000000000003 /* Frameworks */ = {
